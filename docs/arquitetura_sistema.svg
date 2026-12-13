@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111d35"/>
+    </linearGradient>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="560" rx="16" fill="url(#bg3)"/>
+
+  <!-- Cabecalho -->
+  <rect x="24" y="18" width="1072" height="56" rx="10" fill="#13203a" stroke="#283c63" stroke-width="1.5"/>
+  <text x="44" y="44" fill="#f8fafc" font-size="20" font-weight="700">ARQUITETURA DE SOFTWARE E TELEMETRIA EM TEMPO REAL (1 Hz)</text>
+  <text x="44" y="63" fill="#94a3b8" font-size="12.5">Fusão de dados GTFS-RT (Ônibus Rio) + ADS-B (Voos GIG/SDU) → Motor de Alta Precisão Python → Painel Web + Hardware Arduino Uno</text>
+
+  <!-- ==================== COLUNA 1: APIS PUBLICAS ==================== -->
+  <text x="155" y="102" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="middle">1. FONTES DE DADOS AO VIVO (CLOUD)</text>
+
+  <!-- GTFS-RT -->
+  <rect x="30" y="114" width="250" height="118" rx="10" fill="#172554" stroke="#f59e0b" stroke-width="2"/>
+  <text x="155" y="138" fill="#fbbf24" font-size="13.5" font-weight="700" text-anchor="middle">GTFS-RT Prefeitura do Rio</text>
+  <text x="155" y="156" fill="#e2e8f0" font-size="11" text-anchor="middle">dados.mobilidade.rio</text>
+  <text x="155" y="176" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Protobuf vehicle-positions</text>
+  <text x="155" y="193" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Polling ETag a cada 3s (304/200)</text>
+  <text x="155" y="210" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Calibração de relógio via header Date</text>
+
+  <!-- OpenSky + adsb.lol -->
+  <rect x="30" y="256" width="250" height="126" rx="10" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+  <text x="155" y="280" fill="#e9d5ff" font-size="13.5" font-weight="700" text-anchor="middle">Radar Aéreo ADS-B (RJ)</text>
+  <text x="155" y="298" fill="#cbd5e1" font-size="11" text-anchor="middle">OpenSky Network + adsb.lol</text>
+  <text x="155" y="318" fill="#d8b4fe" font-size="10.5" text-anchor="middle">• Fusão dupla (cota adaptativa)</text>
+  <text x="155" y="335" fill="#d8b4fe" font-size="10.5" text-anchor="middle">• Lat/Lon, altitude baro/geo, track</text>
+  <text x="155" y="352" fill="#d8b4fe" font-size="10.5" text-anchor="middle">• Velocidade solo e razão vertical</text>
+  <text x="155" y="369" fill="#d8b4fe" font-size="10.5" text-anchor="middle">• Cobertura corredores GIG / SDU</text>
+
+  <!-- adsbdb -->
+  <rect x="30" y="406" width="250" height="96" rx="10" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="155" y="430" fill="#c7d2fe" font-size="13" font-weight="700" text-anchor="middle">Enriquecimento adsbdb.com</text>
+  <text x="155" y="450" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Modelo ICAO (B738, A320, E195...)</text>
+  <text x="155" y="467" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Companhia aérea e matrícula</text>
+  <text x="155" y="484" fill="#cbd5e1" font-size="10.5" text-anchor="middle">• Rota origem → destino + cache disco</text>
+
+  <!-- ==================== COLUNA 2: MOTOR PYTHON ==================== -->
+  <text x="556" y="102" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="middle">2. MOTOR DE PROCESSAMENTO PYTHON (PC / NOTEBOOK)</text>
+
+  <rect x="350" y="114" width="412" height="388" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Bloco CorridorMap + Bus Engine -->
+  <rect x="370" y="132" width="372" height="142" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="386" y="154" fill="#fbbf24" font-size="13" font-weight="700">RadarEngine + CorridorMap (radar_371.py)</text>
+  <text x="386" y="174" fill="#e2e8f0" font-size="11">• Map-matching nas 2 pistas reais (rotas_371.json):</text>
+  <text x="398" y="191" fill="#cbd5e1" font-size="10.5">dir_0 (Vindo NS → Centro) • dir_1 (Indo NS → Praça Seca)</text>
+  <text x="386" y="210" fill="#e2e8f0" font-size="11">• Compensação de lag GPS (95%) + velocidade efetiva (m/s × 3.6)</text>
+  <text x="386" y="228" fill="#e2e8f0" font-size="11">• Predição contínua 1 Hz ao longo da curva da avenida</text>
+  <text x="386" y="246" fill="#e2e8f0" font-size="11">• Detecção exata de cruzamento (s &lt; 0 → s ≥ 0) + contador diário</text>
+  <text x="386" y="264" fill="#94a3b8" font-size="10">Persistência: config_radar.json + estado_radar.json</text>
+
+  <!-- Bloco FlightTracker -->
+  <rect x="370" y="290" width="372" height="118" rx="8" fill="#1e293b" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="386" y="312" fill="#e9d5ff" font-size="13" font-weight="700">FlightTracker 3D (voos_rio.py)</text>
+  <text x="386" y="332" fill="#e2e8f0" font-size="11">• Dead-reckoning 3D a 1 Hz (lat, lon, altitude + razão de subida)</text>
+  <text x="386" y="350" fill="#e2e8f0" font-size="11">• Cálculo de bússola (N/NE/L/SE/S/SO/O/NO) e ângulo de elevação:</text>
+  <text x="398" y="367" fill="#d8b4fe" font-size="10.5" font-family="Consolas, monospace">elev° = atan2(altitude_m, distancia_horizontal_m)</text>
+  <text x="386" y="388" fill="#94a3b8" font-size="10">Persistência: estado_avioes.json + cache_avioes.json</text>
+
+  <!-- Bloco Arbitro OLED / Alertas -->
+  <rect x="370" y="424" width="372" height="62" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="386" y="445" fill="#7dd3fc" font-size="12.5" font-weight="700">Árbitro de Prioridade &amp; Ponte Serial (ArduinoBridge)</text>
+  <text x="386" y="464" fill="#e2e8f0" font-size="10.5">Modo MISTO: prioriza alerta 371 ≤600m → sobrevoo ≤4km → alternância 10s/6s</text>
+  <text x="386" y="479" fill="#94a3b8" font-size="10">Auto-descoberta COMx via handshake P → PONG|RADAR371 (115200 baud)</text>
+
+  <!-- ==================== COLUNA 3: SAIDAS ==================== -->
+  <text x="955" y="102" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="middle">3. INTERFACES DE SAÍDA</text>
+
+  <!-- Painel Web -->
+  <rect x="822" y="114" width="268" height="170" rx="10" fill="#132a2e" stroke="#4ade80" stroke-width="2"/>
+  <text x="956" y="138" fill="#86efac" font-size="13.5" font-weight="700" text-anchor="middle">Painel Web (Flask + Leaflet)</text>
+  <text x="956" y="156" fill="#cbd5e1" font-size="11" text-anchor="middle">http://127.0.0.1:5000</text>
+  <text x="838" y="178" fill="#e2e8f0" font-size="10.5">• Mapa Google / Satélite / Escuro</text>
+  <text x="838" y="196" fill="#e2e8f0" font-size="10.5">• Marcadores 60fps + sombra GPS bruto</text>
+  <text x="838" y="214" fill="#e2e8f0" font-size="10.5">• Aviões rotacionados + rastro aéreo</text>
+  <text x="838" y="232" fill="#e2e8f0" font-size="10.5">• Espelho ao vivo do OLED + LED</text>
+  <text x="838" y="250" fill="#e2e8f0" font-size="10.5">• Sliders de raio, lag, buzzer e pino</text>
+  <text x="838" y="268" fill="#86efac" font-size="10">REST JSON: /api/state • /api/config</text>
+
+  <!-- Arduino Uno -->
+  <rect x="822" y="314" width="268" height="188" rx="10" fill="#0c2d48" stroke="#38bdf8" stroke-width="2"/>
+  <text x="956" y="338" fill="#7dd3fc" font-size="13.5" font-weight="700" text-anchor="middle">Hardware Arduino Uno (USB)</text>
+  <text x="956" y="356" fill="#cbd5e1" font-size="11" text-anchor="middle">arduino_radar_371.ino</text>
+  <text x="838" y="378" fill="#e2e8f0" font-size="10.5">• Display OLED 128×64 (I2C 0x3C)</text>
+  <text x="838" y="396" fill="#e2e8f0" font-size="10.5">• LED Vermelho (D8): pisca por nível</text>
+  <text x="838" y="414" fill="#e2e8f0" font-size="10.5">• Buzzer (D7): tons distintos:</text>
+  <text x="850" y="431" fill="#fbbf24" font-size="10">Ônibus: 2100 Hz / 2800 Hz rápido</text>
+  <text x="850" y="447" fill="#d8b4fe" font-size="10">Avião: sonar duplo 1350 → 1950 Hz</text>
+  <text x="838" y="467" fill="#e2e8f0" font-size="10.5">• Watchdog 25s (sem bloqueio / millis)</text>
+  <text x="838" y="486" fill="#7dd3fc" font-size="10">Pacotes: D|... (ônibus) e A|... (avião)</text>
+
+  <!-- ==================== SETAS DE CONEXAO ==================== -->
+  <line x1="280" y1="173" x2="346" y2="173" stroke="#f59e0b" stroke-width="2.8" marker-end="url(#arrAmber)"/>
+  <line x1="280" y1="320" x2="346" y2="320" stroke="#c084fc" stroke-width="2.8" marker-end="url(#arrPurple)"/>
+  <path d="M 280 454 L 315 454 L 315 365 L 346 365" fill="none" stroke="#818cf8" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrPurple)"/>
+
+  <!-- Saidas -->
+  <path d="M 762 215 L 818 215" fill="none" stroke="#4ade80" stroke-width="2.8" marker-end="url(#arrGreen)"/>
+  <path d="M 762 455 L 792 455 L 792 405 L 818 405" fill="none" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrBlue)"/>
+
+  <!-- Rodape -->
+  <rect x="24" y="514" width="1072" height="32" rx="6" fill="#13203a" stroke="#283c63" stroke-width="1"/>
+  <text x="560" y="534" fill="#94a3b8" font-size="11.5" text-anchor="middle">Fluxo 100% assíncrono em threads separadas: Polling HTTP (3s–12s) • Motor de Predição 1 Hz • Ponte Serial 115200 bps • Servidor Web Flask</text>
+</svg>

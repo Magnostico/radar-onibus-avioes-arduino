@@ -1,0 +1,23 @@
+{
+  "modal": "onibus",
+  "filtro_linha": "371",
+  "filtro_sentido": "AMBOS",
+  "home_lat": -22.88092,
+  "home_lon": -43.27225,
+  "home_label": "Av. Dom Helder Camara - Del Castilho, RJ",
+  "alerta_metros": 600,
+  "urgente_metros": 250,
+  "passagem_metros": 250,
+  "compensacao_lag": 95,
+  "intervalo_poll_s": 3,
+  "limite_sem_filtro": 120,
+  "porta_serial": "AUTO",
+  "baud_rate": 115200,
+  "silenciar_buzzer": false,
+  "buzzer_passivo": true,
+  "porta_web": 5000,
+  "modo_oled": "MISTO",
+  "alerta_aviao_m": 4000,
+  "alt_max_alerta_m": 5500,
+  "apitar_aviao": true
+}

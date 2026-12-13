@@ -1,0 +1,25 @@
+# Configuracao local com coordenadas pessoais (use config_radar.example.json como base)
+config_radar.json
+
+# Arquivos de estado diario e cache gerados em tempo de execucao
+estado_radar.json
+estado_avioes.json
+cache_avioes.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs e temporarios
+*.log
+*.tmp
+
+# Sistema operacional / IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

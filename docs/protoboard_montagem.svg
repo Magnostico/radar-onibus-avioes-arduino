@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#131f38"/>
+    </linearGradient>
+    <filter id="sh2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="560" rx="16" fill="url(#bg2)"/>
+
+  <!-- Titulo -->
+  <rect x="24" y="18" width="1072" height="58" rx="10" fill="#13203a" stroke="#283c63" stroke-width="1.5"/>
+  <text x="44" y="45" fill="#f8fafc" font-size="20" font-weight="700">LAYOUT NA PROTOBOARD — MONTAGEM PRATICA (830 PONTOS)</text>
+  <text x="44" y="65" fill="#94a3b8" font-size="12.5">Visualização física das colunas (1–60), barramento superior (+5V / GND), OLED I2C, Buzzer (D7) e LED Vermelho + Resistor (D8)</text>
+
+  <!-- ==================== PROTOBOARD ==================== -->
+  <g filter="url(#sh2)">
+    <rect x="60" y="170" width="1000" height="295" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/>
+    <!-- Linha vermelha (+5V) topo -->
+    <line x1="90" y1="188" x2="1030" y2="188" stroke="#dc2626" stroke-width="3"/>
+    <text x="76" y="193" fill="#dc2626" font-size="15" font-weight="800">+</text>
+    <text x="1040" y="193" fill="#dc2626" font-size="12" font-weight="700">+5V</text>
+
+    <!-- Linha azul (GND) topo -->
+    <line x1="90" y1="212" x2="1030" y2="212" stroke="#2563eb" stroke-width="3"/>
+    <text x="76" y="217" fill="#2563eb" font-size="16" font-weight="800">−</text>
+    <text x="1040" y="217" fill="#2563eb" font-size="11" font-weight="700">GND</text>
+
+    <!-- Sulco central da protoboard -->
+    <rect x="84" y="308" width="952" height="18" rx="3" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
+    <text x="560" y="321" fill="#64748b" font-size="10" font-weight="700" text-anchor="middle">SULCO CENTRAL (ISOLA LINHAS A–E DAS LINHAS F–J)</text>
+
+    <!-- Barramentos inferiores decorativos -->
+    <line x1="90" y1="426" x2="1030" y2="426" stroke="#dc2626" stroke-width="2" opacity="0.5"/>
+    <line x1="90" y1="446" x2="1030" y2="446" stroke="#2563eb" stroke-width="2" opacity="0.5"/>
+
+    <!-- Grade de colunas destacadas (trilhas verticais) -->
+    <!-- Labels de linhas -->
+    <text x="74" y="246" fill="#475569" font-size="10" font-weight="700">A</text>
+    <text x="74" y="264" fill="#475569" font-size="10" font-weight="700">B</text>
+    <text x="74" y="282" fill="#475569" font-size="10" font-weight="700">C</text>
+    <text x="74" y="300" fill="#475569" font-size="10" font-weight="700">E</text>
+
+    <text x="74" y="346" fill="#475569" font-size="10" font-weight="700">F</text>
+    <text x="74" y="364" fill="#475569" font-size="10" font-weight="700">G</text>
+    <text x="74" y="382" fill="#475569" font-size="10" font-weight="700">H</text>
+    <text x="74" y="400" fill="#475569" font-size="10" font-weight="700">J</text>
+
+    <!-- Colunas usadas destacadas em azul/verde claro -->
+    <!-- OLED colunas 10,11,12,13 -->
+    <rect x="190" y="232" width="124" height="72" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="252" y="228" fill="#1d4ed8" font-size="10" font-weight="700" text-anchor="middle">Colunas 10 – 13 (OLED)</text>
+
+    <!-- Buzzer colunas 30..34 -->
+    <rect x="498" y="232" width="110" height="72" rx="4" fill="#f3e8ff" stroke="#a855f7" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="553" y="228" fill="#7e22ce" font-size="10" font-weight="700" text-anchor="middle">Colunas 30 – 34 (Buzzer)</text>
+
+    <!-- Resistor + LED colunas 45..52 -->
+    <rect x="742" y="232" width="212" height="72" rx="4" fill="#ffedd5" stroke="#f97316" stroke-width="1" stroke-dasharray="3,2"/>
+    <text x="848" y="228" fill="#c2410c" font-size="10" font-weight="700" text-anchor="middle">Colunas 44 – 52 (Resistor + LED)</text>
+
+    <!-- Furos das trilhas principais -->
+    <g fill="#334155">
+      <!-- OLED pins cols -->
+      <circle cx="208" cy="245" r="3.5"/><circle cx="208" cy="263" r="3.5"/><circle cx="208" cy="281" r="3.5"/><circle cx="208" cy="296" r="3.5"/>
+      <circle cx="238" cy="245" r="3.5"/><circle cx="238" cy="263" r="3.5"/><circle cx="238" cy="281" r="3.5"/><circle cx="238" cy="296" r="3.5"/>
+      <circle cx="268" cy="245" r="3.5"/><circle cx="268" cy="263" r="3.5"/><circle cx="268" cy="281" r="3.5"/><circle cx="268" cy="296" r="3.5"/>
+      <circle cx="298" cy="245" r="3.5"/><circle cx="298" cy="263" r="3.5"/><circle cx="298" cy="281" r="3.5"/><circle cx="298" cy="296" r="3.5"/>
+      <!-- Buzzer cols -->
+      <circle cx="520" cy="245" r="3.5"/><circle cx="520" cy="263" r="3.5"/><circle cx="520" cy="281" r="3.5"/><circle cx="520" cy="296" r="3.5"/>
+      <circle cx="586" cy="245" r="3.5"/><circle cx="586" cy="263" r="3.5"/><circle cx="586" cy="281" r="3.5"/><circle cx="586" cy="296" r="3.5"/>
+      <!-- Resistor + LED cols -->
+      <circle cx="764" cy="245" r="3.5"/><circle cx="764" cy="263" r="3.5"/><circle cx="764" cy="281" r="3.5"/><circle cx="764" cy="296" r="3.5"/>
+      <circle cx="854" cy="245" r="3.5"/><circle cx="854" cy="263" r="3.5"/><circle cx="854" cy="281" r="3.5"/><circle cx="854" cy="296" r="3.5"/>
+      <circle cx="918" cy="245" r="3.5"/><circle cx="918" cy="263" r="3.5"/><circle cx="918" cy="281" r="3.5"/><circle cx="918" cy="296" r="3.5"/>
+    </g>
+
+    <!-- ===== MODULO OLED ENCAIXADO NA PARTE DE BAIXO (cruzando o sulco) ===== -->
+    <rect x="180" y="294" width="146" height="114" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="192" y="324" width="122" height="72" rx="4" fill="#020617" stroke="#64748b" stroke-width="1.5"/>
+    <rect x="195" y="327" width="116" height="16" fill="#facc15"/>
+    <text x="253" y="339" fill="#020617" font-size="9" font-weight="800" font-family="Consolas, monospace" text-anchor="middle">VOO GLO1044  V:7</text>
+    <text x="253" y="366" fill="#38bdf8" font-size="18" font-weight="800" font-family="Consolas, monospace" text-anchor="middle">2.61km</text>
+    <text x="198" y="388" fill="#38bdf8" font-size="8" font-family="Consolas, monospace">CGH&gt;SDU Olhe:N 13°</text>
+    <!-- Header 4 pinos do OLED encaixados nas colunas 10-13 -->
+    <text x="208" y="311" fill="#e2e8f0" font-size="8.5" font-weight="700" text-anchor="middle">GND</text>
+    <text x="238" y="311" fill="#fca5a5" font-size="8.5" font-weight="700" text-anchor="middle">VCC</text>
+    <text x="268" y="311" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">SCL</text>
+    <text x="298" y="311" fill="#93c5fd" font-size="8.5" font-weight="700" text-anchor="middle">SDA</text>
+
+    <!-- Jumpers do OLED -->
+    <!-- GND -> Barramento azul -->
+    <path d="M 208 263 L 208 212" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+    <!-- VCC -> Barramento vermelho -->
+    <path d="M 238 263 L 238 188" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+    <!-- SCL -> Arduino A5 -->
+    <path d="M 268 245 L 268 122" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+    <!-- SDA -> Arduino A4 -->
+    <path d="M 298 245 L 298 122" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- ===== BUZZER ENCAIXADO ===== -->
+    <circle cx="553" cy="286" r="34" fill="#0f172a" stroke="#9333ea" stroke-width="3"/>
+    <circle cx="553" cy="286" r="10" fill="#334155"/>
+    <text x="526" y="291" fill="#e9d5ff" font-size="14" font-weight="800">+</text>
+    <text x="574" y="291" fill="#cbd5e1" font-size="14" font-weight="800">−</text>
+    <!-- Fio D7 -> Buzzer (+) col 30 -->
+    <path d="M 520 245 L 520 122" stroke="#9333ea" stroke-width="4" stroke-linecap="round"/>
+    <!-- Fio Buzzer (-) col 34 -> Barramento azul GND -->
+    <path d="M 586 245 L 586 212" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- ===== RESISTOR + LED VERMELHO ===== -->
+    <!-- Fio D8 -> col 44 -->
+    <path d="M 764 245 L 764 122" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>
+    <!-- Resistor entre col 44 e col 48 -->
+    <line x1="764" y1="263" x2="854" y2="263" stroke="#64748b" stroke-width="3"/>
+    <rect x="783" y="253" width="52" height="20" rx="5" fill="#d6b48c" stroke="#78350f" stroke-width="1.5"/>
+    <rect x="793" y="254" width="5" height="18" fill="#dc2626"/>
+    <rect x="802" y="254" width="5" height="18" fill="#dc2626"/>
+    <rect x="811" y="254" width="5" height="18" fill="#78350f"/>
+    <rect x="824" y="254" width="4" height="18" fill="#eab308"/>
+    <text x="809" y="292" fill="#78350f" font-size="9.5" font-weight="700" text-anchor="middle">220Ω–330Ω</text>
+
+    <!-- LED Vermelho entre col 48 (+) e col 52 (-) -->
+    <line x1="854" y1="281" x2="872" y2="281" stroke="#dc2626" stroke-width="2.5"/>
+    <line x1="900" y1="281" x2="918" y2="281" stroke="#334155" stroke-width="2.5"/>
+    <circle cx="886" cy="281" r="16" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+    <circle cx="881" cy="276" r="5" fill="#fecaca" opacity="0.8"/>
+    <text x="854" y="302" fill="#dc2626" font-size="10" font-weight="800" text-anchor="middle">+</text>
+    <text x="918" y="302" fill="#1e293b" font-size="11" font-weight="800" text-anchor="middle">−</text>
+    <!-- Fio Catodo (-) col 52 -> Barramento azul GND -->
+    <path d="M 918 245 L 918 212" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Alimentacao dos barramentos vinda do Arduino -->
+    <path d="M 122 188 L 122 122" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 156 212 L 156 122" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==================== TAGS DOS PINOS DO ARDUINO NO TOPO ==================== -->
+  <g font-size="11" font-weight="700" text-anchor="middle">
+    <rect x="98" y="92" width="48" height="30" rx="6" fill="#991b1b" stroke="#f87171" stroke-width="1.5"/>
+    <text x="122" y="111" fill="#ffffff">5V</text>
+
+    <rect x="150" y="92" width="54" height="30" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="177" y="111" fill="#f8fafc">GND</text>
+    <path d="M 156 122 L 177 122" stroke="#94a3b8" stroke-width="3"/>
+
+    <rect x="236" y="92" width="60" height="30" rx="6" fill="#854d0e" stroke="#fde047" stroke-width="1.5"/>
+    <text x="266" y="111" fill="#fef9c3">A5 SCL</text>
+
+    <rect x="300" y="92" width="60" height="30" rx="6" fill="#1e40af" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="330" y="111" fill="#dbeafe">A4 SDA</text>
+    <path d="M 298 122 L 330 122" stroke="#3b82f6" stroke-width="3"/>
+
+    <rect x="476" y="92" width="90" height="30" rx="6" fill="#6b21a8" stroke="#d8b4fe" stroke-width="1.5"/>
+    <text x="521" y="111" fill="#f3e8ff">D7 (Buzzer)</text>
+
+    <rect x="720" y="92" width="90" height="30" rx="6" fill="#9a3412" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="765" y="111" fill="#ffedd5">D8 (LED)</text>
+  </g>
+
+  <!-- Rodape com dicas praticas -->
+  <rect x="24" y="484" width="1072" height="58" rx="8" fill="#13203a" stroke="#283c63" stroke-width="1.2"/>
+  <text x="42" y="508" fill="#fde68a" font-size="12" font-weight="700">DICAS DE MONTAGEM NA PROTOBOARD:</text>
+  <text x="42" y="528" fill="#cbd5e1" font-size="11.5">1) O LED vermelho SEMPRE precisa do resistor (220Ω–330Ω) em série para não queimar o pino D8.  2) O Buzzer vai direto em D7 (+) e GND (−) sem resistor.  3) Cada coluna vertical (A–E) é interligada.</text>
+</svg>
