@@ -28,9 +28,9 @@ ROUTES_FILE = BASE_DIR / "rotas_371.json"
 
 FUSO_RIO = timezone(timedelta(hours=-3))
 
-DEFAULT_HOME_LAT = -22.880920
-DEFAULT_HOME_LON = -43.272250
-DEFAULT_HOME_LABEL = "Av. Dom Helder Camara - Del Castilho, RJ"
+DEFAULT_HOME_LAT = -22.881
+DEFAULT_HOME_LON = -43.272
+DEFAULT_HOME_LABEL = "Del Castilho, RJ (ponto aproximado)"
 
 DEFAULT_CONFIG = {
     "modal": "onibus",
@@ -56,6 +56,15 @@ DEFAULT_CONFIG = {
     "alt_max_alerta_m": 5500,    # Altitude maxima para disparar alerta visual/sonoro (5.5 km)
     "apitar_aviao": True,        # Toque sonar duplo quando aviao passar dentro do raio
 }
+
+
+# Chaves que nunca devem sair nas respostas da API local (ex.: senha do OpenSky)
+_CHAVES_SECRETAS = ("pass", "password", "secret", "token", "api_key", "apikey")
+
+
+def _config_publica(cfg: dict) -> dict:
+    return {k: v for k, v in cfg.items()
+            if not any(trecho in k.lower() for trecho in _CHAVES_SECRETAS)}
 
 DIR_META = {
     0: {
@@ -618,7 +627,7 @@ class RadarEngine:
                 self.last_etag = None
 
             self._save_config()
-            cfg_copy = dict(self.config)
+            cfg_copy = _config_publica(self.config)
 
         self._recompute_1hz()
         if reset_mem:
@@ -1418,7 +1427,7 @@ class RadarEngine:
                 "veiculos": list(self.last_vehicles),
                 "dir_summary": dict(self.dir_summary),
                 "voos_data": voos_snap,
-                "config": dict(self.config),
+                "config": _config_publica(self.config),
                 "oled": dict(self.oled_preview),
                 "passaram_hoje": self.state["passaram_hoje"],
                 "historico": list(self.state["historico"][:30]),
@@ -2088,7 +2097,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const DEFAULT_HOME = { lat: -22.880920, lon: -43.272250 };
+    const DEFAULT_HOME = { lat: -22.881, lon: -43.272 };
 
     const ruasGoogle = L.tileLayer(
       "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
@@ -2877,6 +2886,18 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 </html>
 """
 
+
+
+@app.before_request
+def _bloquear_post_de_outro_site():
+    if request.method != "POST":
+        return None
+    origem = request.headers.get("Origin") or request.headers.get("Referer")
+    if origem:
+        from urllib.parse import urlparse
+        if urlparse(origem).netloc != request.host:
+            return jsonify({"ok": False, "erro": "origem nao permitida"}), 403
+    return None
 
 @app.route("/")
 def index():
