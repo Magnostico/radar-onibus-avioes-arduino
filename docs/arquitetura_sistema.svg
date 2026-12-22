@@ -78,7 +78,7 @@
   <!-- Bloco Arbitro OLED / Alertas -->
   <rect x="370" y="424" width="372" height="62" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="386" y="445" fill="#7dd3fc" font-size="12.5" font-weight="700">Árbitro de Prioridade &amp; Ponte Serial (ArduinoBridge)</text>
-  <text x="386" y="464" fill="#e2e8f0" font-size="10.5">Modo MISTO: prioriza alerta 371 ≤600m → sobrevoo ≤4km → alternância 10s/6s</text>
+  <text x="386" y="464" fill="#e2e8f0" font-size="10.5">Modos: SÓ ÔNIBUS | SÓ AVIÕES | AMBOS (371 ≤600m • avião ≤10–50km)</text>
   <text x="386" y="479" fill="#94a3b8" font-size="10">Auto-descoberta COMx via handshake P → PONG|RADAR371 (115200 baud)</text>
 
   <!-- ==================== COLUNA 3: SAIDAS ==================== -->

@@ -17,7 +17,7 @@
   "buzzer_passivo": true,
   "porta_web": 5000,
   "modo_oled": "MISTO",
-  "alerta_aviao_m": 4000,
-  "alt_max_alerta_m": 5500,
+  "alerta_aviao_m": 10000,
+  "alt_max_alerta_m": 12000,
   "apitar_aviao": true
 }

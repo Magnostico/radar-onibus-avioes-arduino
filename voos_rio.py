@@ -316,7 +316,7 @@ class FlightTracker:
         cfg = self.get_config()
         lat = float(cfg["home_lat"])
         lon = float(cfg["home_lon"])
-        url = f"https://api.adsb.lol/v2/lat/{lat:.5f}/lon/{lon:.5f}/dist/35"
+        url = f"https://api.adsb.lol/v2/lat/{lat:.5f}/lon/{lon:.5f}/dist/100"
         try:
             r = self._session.get(url, timeout=8)
             if r.status_code != 200:
@@ -378,11 +378,11 @@ class FlightTracker:
         cfg = self.get_config()
         lat = float(cfg["home_lat"])
         lon = float(cfg["home_lon"])
-        # Caixa de ~95 km x 105 km cobrindo GIG, SDU, Del Castilho, Barra, Niteroi, Baixada
+        # Caixa ampliada (~220 km x 245 km) cobrindo todo o RJ, GIG, SDU, Costa Verde, Serra e Lagos
         url = (
             f"https://opensky-network.org/api/states/all"
-            f"?lamin={lat - 0.42:.4f}&lomin={lon - 0.52:.4f}"
-            f"&lamax={lat + 0.42:.4f}&lomax={lon + 0.52:.4f}"
+            f"?lamin={lat - 1.00:.4f}&lomin={lon - 1.20:.4f}"
+            f"&lamax={lat + 1.00:.4f}&lomax={lon + 1.20:.4f}"
         )
         auth = None
         if cfg.get("opensky_user") and cfg.get("opensky_pass"):
@@ -462,8 +462,9 @@ class FlightTracker:
         if cfg.get("opensky_user") and cfg.get("opensky_pass"):
             return 12.0
         rem = self.opensky_remaining
-        # Verifica se ha algum aviao proximo (< 15 km) para aumentar cadencia
-        tem_perto = any(f["dist_m"] <= 15000 for f in self.last_flights)
+        # Verifica se ha algum aviao proximo para aumentar cadencia
+        raio_prox = max(20000.0, float(cfg.get("alerta_aviao_m", 10000)) * 1.5)
+        tem_perto = any(f["dist_m"] <= raio_prox for f in self.last_flights)
         if rem is not None:
             if rem <= 35:
                 return 180.0
@@ -508,8 +509,8 @@ class FlightTracker:
         cfg = self.get_config()
         home_lat = float(cfg["home_lat"])
         home_lon = float(cfg["home_lon"])
-        alerta_aviao_m = float(cfg.get("alerta_aviao_m", 4000))
-        alt_max_alerta_m = float(cfg.get("alt_max_alerta_m", 5500))
+        alerta_aviao_m = float(cfg.get("alerta_aviao_m", 10000))
+        alt_max_alerta_m = float(cfg.get("alt_max_alerta_m", 12000))
         now = time.time()
 
         flights = []
@@ -531,7 +532,7 @@ class FlightTracker:
                 alt_ft = int(round(est_alt_m * 3.28084))
 
                 dist_h = _dist_m(home_lat, home_lon, est_lat, est_lon)
-                if dist_h > 75000.0:
+                if dist_h > 180000.0:
                     continue
 
                 dist_3d = math.hypot(dist_h, est_alt_m)

@@ -144,7 +144,7 @@ O display SSD1306 128×64 *dual-color* tem os 16 pixels superiores (`y = 0..15`)
 | **`1`** | Ônibus 371 | Aproximando a `≤ 600 m` | Beep médio **2100 Hz** (220 ms ON / 380 ms OFF) | Pisca sincronizado | Alterna `! 371 >CTR PERTO !` invertido |
 | **`2`** | Ônibus 371 | Urgente a `≤ 250 m` | Beep rápido **2800 Hz** (140 ms ON / 160 ms OFF) | Pisca rápido | Alterna `! 371 >CTR NA PORTA !` (`≤ 80 m`) |
 | **`3`** | Ônibus 371 | Alerta silenciado no painel | Desligado (mudo) | Pisca normalmente | Alterna banner invertido |
-| **`4`** | Avião ADS-B | Sobrevoo `≤ 4.0 km` e `Alt ≤ 5.5 km` | **Sonar duplo 1350 Hz (110 ms) → 1950 Hz (120 ms)** + pausa 900 ms | Pulso duplo sincronizado | Alterna `AVIAO! OLHE NE 24` invertido |
+| **`4`** | Avião ADS-B | Sobrevoo `≤ 10.0 km` (ajustável até `50 km`) e `Alt ≤ 12.0 km` | **Sonar duplo 1350 Hz (110 ms) → 1950 Hz (120 ms)** + pausa 900 ms | Pulso duplo sincronizado | Alterna `AVIAO! OLHE NE 24` invertido |
 | **`5`** | Avião ADS-B | Sobrevoo com som desativado | Desligado (mudo) | Pulso suave (260 ms ON / 740 ms OFF) | Alterna banner invertido |
 
 ---
@@ -176,11 +176,14 @@ Para resolver isso com alta precisão, o `RadarEngine` em [radar_371.py](radar_3
 
 ### 5.2. Radar Aéreo 3D (ADS-B + Enriquecimento)
 
-O módulo [voos_rio.py](voos_rio.py) (`FlightTracker`) acompanha aeronaves no espaço aéreo do Rio de Janeiro (enfoque nas rotas de aproximação e decolagem dos aeroportos **GIG — Galeão** e **SDU — Santos Dumont**):
+O módulo [voos_rio.py](voos_rio.py) (`FlightTracker`) acompanha aeronaves em um **raio de até 180 km** no espaço aéreo do Rio de Janeiro (cobrindo os aeroportos **GIG — Galeão**, **SDU — Santos Dumont**, Costa Verde, Região dos Lagos e Serra):
 
 - **Fusão de duas fontes públicas gratuitas (sem chave de API):**
-  - **OpenSky Network:** ampla cobertura sobre o RJ, com *polling* adaptativo que lê o cabeçalho `X-Rate-Limit-Remaining` para gerenciar automaticamente a cota anônima diária sem causar bloqueios `429`.
-  - **`adsb.lol`:** receptor comunitário de baixa latência sem cota diária rígida, fundido ao estado do OpenSky pelo identificador ICAO24.
+  - **OpenSky Network:** caixa ampliada (`±1.0° lat × ±1.2° lon`, ~220×245 km) sobre o RJ, com *polling* adaptativo que lê o cabeçalho `X-Rate-Limit-Remaining` para gerenciar automaticamente a cota anônima diária sem causar bloqueios `429`.
+  - **`adsb.lol`:** receptor comunitário de baixa latência (`dist/100` — 100 NM ≈ 185 km) sem cota diária rígida, fundido ao estado do OpenSky pelo identificador ICAO24.
+- **Alcance configurável e seletor instantâneo de modo:**
+  - O painel oferece um seletor direto no topo (**`🚌 Só Ônibus`** | **`✈️ Só Aviões`** | **`🔀 Ambos`**) que alterna em 1 clique tanto o mapa/cards quanto o display OLED, LED e buzzer do Arduino.
+  - O raio horizontal de alerta aéreo é ajustável de **`1.5 km` até `50.0 km`** (padrão `10.0 km`) e a altitude máxima de alerta de **`1.0 km` até `15.0 km`** (padrão `12.0 km`).
 - **Enriquecimento assíncrono em fila (`api.adsbdb.com`):**
   Uma thread dedicada consulta modelo da aeronave (ex.: `B738`, `A320`, `E195`), matrícula, companhia aérea e rota (ex.: `CGH → SDU`, `GRU → GIG`), salvando os metadados em `cache_avioes.json` para não repetir requisições.
 - **Dead-Reckoning 3D e Apontamento Visual (1 Hz):**
@@ -325,12 +328,13 @@ O painel abrirá automaticamente em **http://127.0.0.1:5000** e o script localiz
 
 ---
 
-## 🔒 Personalização e Privacidade
+## 🔒 Personalização, Segurança e Privacidade
 
-- O arquivo `config_radar.json` está listado no `.gitignore` para que suas coordenadas residenciais exatas **nunca** sejam enviadas acidentalmente ao repositório.
-- O repositório utiliza um ponto genérico da **Av. Dom Hélder Câmara (Del Castilho, RJ)** como padrão em `config_radar.example.json`.
-- Para ajustar a posição exata do seu ponto no mapa, clique no botão **`🔒 Mover Portaria`** na barra superior do painel web, arraste o pino `🏠` (ou clique no local desejado) e o sistema recalculará automaticamente os marcos das duas pistas e salvará no `config_radar.json` local.
-- Os arquivos de estado diário (`estado_radar.json`, `estado_avioes.json`) e o cache de aeronaves (`cache_avioes.json`) são criados automaticamente na primeira execução e também são ignorados pelo Git.
+- **Coordenadas pessoais protegidas:** o arquivo `config_radar.json` está listado no `.gitignore` para que suas coordenadas residenciais exatas **nunca** sejam enviadas ao repositório. O projeto versionado usa apenas coordenadas aproximadas de **Del Castilho, RJ** (`-22.881, -43.272`) em `config_radar.example.json`.
+- **Filtro de segredos na API local:** a função `_config_publica()` em [radar_371.py](radar_371.py) remove automaticamente qualquer chave sensível (`pass`, `password`, `secret`, `token`, `api_key`, `apikey` — como eventuais credenciais opcionais do OpenSky) das respostas JSON de `/api/state` e `/api/config`.
+- **Proteção contra requisições cross-origin (CSRF):** o servidor Flask escuta exclusivamente em `127.0.0.1` e bloqueia requisições `POST` vindas de outro `Origin`/`Referer` com HTTP `403`, além de validar e limitar todos os parâmetros numéricos recebidos.
+- **Ajuste seguro do ponto no mapa:** para ajustar a posição exata do seu ponto, clique no botão **`🔒 Mover Portaria`** na barra superior do painel web, arraste o pino `🏠` (ou clique no local desejado) e o sistema recalculará automaticamente os marcos das duas pistas e salvará no `config_radar.json` local.
+- **Arquivos locais ignorados:** os arquivos de estado diário (`estado_radar.json`, `estado_avioes.json`) e o cache de aeronaves (`cache_avioes.json`) são criados automaticamente na primeira execução e também são ignorados pelo Git.
 
 ---
 

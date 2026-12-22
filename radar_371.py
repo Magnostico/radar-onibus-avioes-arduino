@@ -52,8 +52,8 @@ DEFAULT_CONFIG = {
     "porta_web": 5000,
     # Configuracoes do Radar de Avioes (ADS-B)
     "modo_oled": "MISTO",        # MISTO (371 + Avioes) | SO_ONIBUS | SO_AVIOES
-    "alerta_aviao_m": 4000,      # Raio horizontal de alerta para sobrevoo (4.0 km)
-    "alt_max_alerta_m": 5500,    # Altitude maxima para disparar alerta visual/sonoro (5.5 km)
+    "alerta_aviao_m": 10000,     # Raio horizontal de alerta para sobrevoo (10.0 km, ajustavel ate 50 km)
+    "alt_max_alerta_m": 12000,   # Altitude maxima para disparar alerta visual/sonoro (12.0 km)
     "apitar_aviao": True,        # Toque sonar duplo quando aviao passar dentro do raio
 }
 
@@ -615,9 +615,9 @@ class RadarEngine:
             if "modo_oled" in updates and updates["modo_oled"] in ("MISTO", "SO_ONIBUS", "SO_AVIOES"):
                 self.config["modo_oled"] = updates["modo_oled"]
             if "alerta_aviao_m" in updates:
-                self.config["alerta_aviao_m"] = max(1000, min(15000, int(updates["alerta_aviao_m"])))
+                self.config["alerta_aviao_m"] = max(1000, min(50000, int(updates["alerta_aviao_m"])))
             if "alt_max_alerta_m" in updates:
-                self.config["alt_max_alerta_m"] = max(500, min(12000, int(updates["alt_max_alerta_m"])))
+                self.config["alt_max_alerta_m"] = max(500, min(15000, int(updates["alt_max_alerta_m"])))
             if "apitar_aviao" in updates:
                 self.config["apitar_aviao"] = bool(updates["apitar_aviao"])
 
@@ -1286,7 +1286,7 @@ class RadarEngine:
                         mostrar_aviao = True
                     elif passou_foco is not None:
                         mostrar_aviao = False
-                    elif av_proximo is not None and av_proximo["dist_m"] <= 35000.0:
+                    elif av_proximo is not None and av_proximo["dist_m"] <= max(80000.0, float(cfg.get("alerta_aviao_m", 10000)) * 2.0):
                         # Modo calmo: alterna 8s Onibus 371 / 5s Aviao mais proximo
                         mostrar_aviao = (int(now_local) % 13) >= 8
 
@@ -1492,6 +1492,33 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
     .title-group small { color: var(--muted); font-size: 12px; }
     .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text); background: #17213a; }
+    .mode-btn.active-bus { background: #1d4ed8; color: #fff; border-color: #60a5fa; box-shadow: 0 0 10px rgba(37, 99, 235, 0.45); }
+    .mode-btn.active-air { background: #7e22ce; color: #fff; border-color: #d8b4fe; box-shadow: 0 0 10px rgba(147, 51, 234, 0.45); }
+    .mode-btn.active-mix { background: #0f766e; color: #fff; border-color: #5eead4; box-shadow: 0 0 10px rgba(13, 148, 136, 0.45); }
+    .dir-strip.cols-2 { grid-template-columns: 1fr 1fr; }
+    .dir-strip.cols-1 { grid-template-columns: 1fr; }
+    .radar-card.alert-av { border-color: #d946ef; background: #2b1238; }
     .pill {
       display: inline-flex;
       align-items: center;
@@ -1896,6 +1923,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       <h1>🚌✈️ Radar <span id="hdr-linha">371</span> + Aviões <span style="font-size:11px; background:#16a34a; padding:2px 7px; border-radius:99px;">1Hz AO VIVO</span></h1>
       <small id="hdr-home">Av. Dom Hélder Câmara — Del Castilho, Rio de Janeiro</small>
     </div>
+    <div class="mode-switch" role="group" aria-label="Escolher modo do radar">
+      <button type="button" class="mode-btn" id="btn-mode-bus" data-mode="SO_ONIBUS">🚌 Só Ônibus</button>
+      <button type="button" class="mode-btn" id="btn-mode-air" data-mode="SO_AVIOES">✈️ Só Aviões</button>
+      <button type="button" class="mode-btn" id="btn-mode-mix" data-mode="MISTO">🔀 Ambos</button>
+    </div>
     <div class="badges">
       <span class="pill"><span id="dot-api" class="dot"></span><span id="txt-api">GPS Ônibus...</span></span>
       <span class="pill"><span id="dot-air" class="dot"></span><span id="txt-air">Aviões ADS-B...</span></span>
@@ -1911,16 +1943,16 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <span id="feed-lag-badge" style="color:#94a3b8; margin-left:8px;"></span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+          <label id="wrap-chk-ghost" style="display:flex; align-items:center; gap:4px; cursor:pointer;">
             <input id="chk-raw-ghost" type="checkbox" checked /> Sombra GPS
           </label>
-          <label style="display:flex; align-items:center; gap:4px; cursor:pointer; margin-right:4px;">
+          <label id="wrap-chk-planes" style="display:flex; align-items:center; gap:4px; cursor:pointer; margin-right:4px;">
             <input id="chk-planes" type="checkbox" checked /> ✈️ Aviões
           </label>
           <button class="sec" id="btn-center">🏠 Meu Ponto</button>
           <button class="sec" id="btn-zoom-1k">🔍 1 km</button>
           <button class="purple" id="btn-sky">✈️ Céu do Rio</button>
-          <button class="sec" id="btn-fit-all">🗺️ Todos 371</button>
+          <button class="sec" id="btn-fit-all">🗺️ Enquadrar</button>
           <button class="sec" id="btn-unlock-pin">🔒 Mover Portaria</button>
           <button class="sec" id="btn-refresh">↻ Sync</button>
         </div>
@@ -2077,8 +2109,12 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <input id="rng-raio" type="range" min="150" max="1500" step="25" value="600" />
         </label>
         <label class="field" style="margin-top:8px;">
-          <span>Raio Alerta Aviões: <strong id="lbl-raio-air" style="color:#d8b4fe;">4.0 km</strong></span>
-          <input id="rng-raio-air" type="range" min="1500" max="12000" step="500" value="4000" />
+          <span>Raio Alerta Aviões: <strong id="lbl-raio-air" style="color:#d8b4fe;">10.0 km</strong> <span style="font-size:11px; color:#94a3b8;">(alcance até 50 km)</span></span>
+          <input id="rng-raio-air" type="range" min="1500" max="50000" step="500" value="10000" />
+        </label>
+        <label class="field" style="margin-top:8px;">
+          <span>Altitude Máx. Alerta Aviões: <strong id="lbl-alt-air" style="color:#d8b4fe;">12.0 km</strong></span>
+          <input id="rng-alt-air" type="range" min="1000" max="15000" step="500" value="12000" />
         </label>
         <label style="display:flex; align-items:center; gap:6px; margin-top:7px; font-size:12px; color:#cbd5e1; cursor:pointer;">
           <input id="chk-apitar-air" type="checkbox" checked /> Tocar alerta sonar no buzzer para aviões
@@ -2200,15 +2236,67 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       weight: 2,
     }).addTo(mapa);
 
-    // Anel aereo: raio de alerta de avioes sobrevoando (4.0 km)
+    // Anel aereo: raio de alerta de avioes sobrevoando (padrao 10.0 km)
     const circuloAviao = L.circle([DEFAULT_HOME.lat, DEFAULT_HOME.lon], {
-      radius: 4000,
+      radius: 10000,
       color: "#c084fc",
       fillColor: "#a855f7",
       fillOpacity: 0.03,
       weight: 1.5,
       dashArray: "8, 8",
     }).addTo(mapa);
+
+    let modoAtual = "MISTO";
+    function aplicarModoVisual(modo) {
+      modoAtual = modo || "MISTO";
+      const showBus = (modoAtual !== "SO_AVIOES");
+      const showAir = (modoAtual !== "SO_ONIBUS");
+
+      document.getElementById("btn-mode-bus").className = "mode-btn" + (modoAtual === "SO_ONIBUS" ? " active-bus" : "");
+      document.getElementById("btn-mode-air").className = "mode-btn" + (modoAtual === "SO_AVIOES" ? " active-air" : "");
+      document.getElementById("btn-mode-mix").className = "mode-btn" + (modoAtual === "MISTO" ? " active-mix" : "");
+      document.getElementById("sel-modo-oled").value = modoAtual;
+
+      const strip = document.querySelector(".dir-strip");
+      strip.classList.toggle("cols-2", modoAtual === "SO_ONIBUS");
+      strip.classList.toggle("cols-1", modoAtual === "SO_AVIOES");
+      document.getElementById("card-dir0").style.display = showBus ? "" : "none";
+      document.getElementById("card-dir1").style.display = showBus ? "" : "none";
+      document.getElementById("card-plane").style.display = showAir ? "" : "none";
+
+      document.getElementById("wrap-chk-ghost").style.display = showBus ? "flex" : "none";
+      document.getElementById("wrap-chk-planes").style.display = (modoAtual === "MISTO") ? "flex" : "none";
+
+      if (showBus) {
+        if (!mapa.hasLayer(routeLayers)) routeLayers.addTo(mapa);
+        if (!mapa.hasLayer(milestoneLayers)) milestoneLayers.addTo(mapa);
+      } else {
+        if (mapa.hasLayer(routeLayers)) mapa.removeLayer(routeLayers);
+        if (mapa.hasLayer(milestoneLayers)) mapa.removeLayer(milestoneLayers);
+      }
+    }
+
+    async function selecionarModo(modo, ajustarMapa = true) {
+      aplicarModoVisual(modo);
+      if (modo === "SO_ONIBUS") {
+        abaHistorico = "BUS";
+        document.getElementById("tab-hist-bus").classList.add("active");
+        document.getElementById("tab-hist-air").classList.remove("active");
+      } else if (modo === "SO_AVIOES") {
+        abaHistorico = "AIR";
+        document.getElementById("tab-hist-air").classList.add("active");
+        document.getElementById("tab-hist-bus").classList.remove("active");
+      }
+      await postJson("/api/config", { modo_oled: modo });
+      await atualizarEstado();
+      if (ajustarMapa && cfgAtual) {
+        if (modo === "SO_AVIOES") {
+          mapa.fitBounds(circuloAviao.getBounds(), { padding: [30, 30], maxZoom: 12 });
+        } else if (modo === "SO_ONIBUS") {
+          mapa.setView([cfgAtual.home_lat, cfgAtual.home_lon], 16, { animate: true });
+        }
+      }
+    }
 
     const estadoMap = new Map();
     const planesMap = new Map();
@@ -2576,12 +2664,24 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           document.getElementById("sel-buzzer").value = d.config.buzzer_passivo ? "passivo" : "ativo";
           document.getElementById("sel-sentido").value = d.config.filtro_sentido || "AMBOS";
           document.getElementById("sel-modo-oled").value = d.config.modo_oled || "MISTO";
-          const rAir = d.config.alerta_aviao_m || 4000;
+          const rAir = d.config.alerta_aviao_m || 10000;
           document.getElementById("rng-raio-air").value = rAir;
           document.getElementById("lbl-raio-air").textContent = `${(rAir / 1000).toFixed(1)} km`;
+          const altAir = d.config.alt_max_alerta_m || 12000;
+          document.getElementById("rng-alt-air").value = altAir;
+          document.getElementById("lbl-alt-air").textContent = `${(altAir / 1000).toFixed(1)} km`;
           document.getElementById("chk-apitar-air").checked = d.config.apitar_aviao !== false;
-          mapa.setView([d.config.home_lat, d.config.home_lon], 16);
+          aplicarModoVisual(d.config.modo_oled || "MISTO");
+          if ((d.config.modo_oled || "MISTO") === "SO_AVIOES") {
+            circuloAviao.setLatLng([d.config.home_lat, d.config.home_lon]);
+            circuloAviao.setRadius(rAir);
+            mapa.fitBounds(circuloAviao.getBounds(), { padding: [30, 30], maxZoom: 12 });
+          } else {
+            mapa.setView([d.config.home_lat, d.config.home_lon], 16);
+          }
           configCarregada = true;
+        } else if ((d.config.modo_oled || "MISTO") !== modoAtual) {
+          aplicarModoVisual(d.config.modo_oled || "MISTO");
         }
 
         document.getElementById("hdr-linha").textContent = d.config.filtro_linha || "TODAS";
@@ -2599,15 +2699,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         if (!pinDesbloqueado) {
           pinoCasa.setLatLng([d.config.home_lat, d.config.home_lon]);
         }
+        const showBus = (modoAtual !== "SO_AVIOES");
+        const showPlanes = (modoAtual !== "SO_ONIBUS") && (modoAtual === "SO_AVIOES" || document.getElementById("chk-planes").checked);
+
         circuloAlerta.setLatLng([d.config.home_lat, d.config.home_lon]);
         circuloAlerta.setRadius(d.config.alerta_metros);
+        circuloAlerta.setStyle({ opacity: showBus ? 0.9 : 0, fillOpacity: showBus ? 0.08 : 0 });
         circuloUrgente.setLatLng([d.config.home_lat, d.config.home_lon]);
         circuloUrgente.setRadius(d.config.urgente_metros || 250);
+        circuloUrgente.setStyle({ opacity: showBus ? 0.9 : 0, fillOpacity: showBus ? 0.12 : 0 });
 
-        const showPlanes = document.getElementById("chk-planes").checked;
         circuloAviao.setLatLng([d.config.home_lat, d.config.home_lon]);
-        circuloAviao.setRadius(d.config.alerta_aviao_m || 4000);
-        circuloAviao.setStyle({ opacity: showPlanes ? 0.65 : 0, fillOpacity: showPlanes ? 0.03 : 0 });
+        circuloAviao.setRadius(d.config.alerta_aviao_m || 10000);
+        circuloAviao.setStyle({ opacity: showPlanes ? 0.7 : 0, fillOpacity: showPlanes ? 0.04 : 0 });
 
         const dotApi = document.getElementById("dot-api");
         const txtApi = document.getElementById("txt-api");
@@ -2630,8 +2734,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           txtAir.textContent = "✈️ Conectando...";
         }
 
+        const modoLbl = modoAtual === "SO_ONIBUS" ? "Modo: SÓ ÔNIBUS" : (modoAtual === "SO_AVIOES" ? "Modo: SÓ AVIÕES" : "Modo: AMBOS");
         document.getElementById("status-line").textContent =
-          `371: ${d.exibidos} ônibus • Céu RJ: ${vd.voos.length} voos • Alerta ${d.config.alerta_metros}m / ${((d.config.alerta_aviao_m || 4000)/1000).toFixed(1)}km`;
+          `${modoLbl} • 371: ${d.exibidos} ônibus • Céu RJ: ${vd.voos.length} voos • Alerta ${d.config.alerta_metros}m / ${((d.config.alerta_aviao_m || 10000)/1000).toFixed(1)}km`;
 
         document.getElementById("feed-lag-badge").textContent =
           d.corridor_loaded ? "✓ Pistas 2 sentidos OK" : "";
@@ -2708,58 +2813,60 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           }
         }
 
-        const showGhost = document.getElementById("chk-raw-ghost").checked;
+        const showGhost = showBus && document.getElementById("chk-raw-ghost").checked;
         const ativosIds = new Set();
 
-        for (const v of d.veiculos) {
-          ativosIds.add(v.id);
-          if (estadoMap.has(v.id)) {
-            const st = estadoMap.get(v.id);
-            st.alvoLat = v.lat;
-            st.alvoLon = v.lon;
-            st.data = v;
-            st.marker.setIcon(criarIcone(v));
-            st.marker.setPopupContent(popupHtml(v));
-            st.marker.setZIndexOffset(v.em_alerta ? 800 : 400);
+        if (showBus) {
+          for (const v of d.veiculos) {
+            ativosIds.add(v.id);
+            if (estadoMap.has(v.id)) {
+              const st = estadoMap.get(v.id);
+              st.alvoLat = v.lat;
+              st.alvoLon = v.lon;
+              st.data = v;
+              st.marker.setIcon(criarIcone(v));
+              st.marker.setPopupContent(popupHtml(v));
+              st.marker.setZIndexOffset(v.em_alerta ? 800 : 400);
 
-            st.ghost.setLatLng([v.raw_lat, v.raw_lon]);
-            st.ghostLine.setLatLngs([[v.raw_lat, v.raw_lon], [v.lat, v.lon]]);
-            const showThisGhost = showGhost && v.avanco_m > 15;
-            st.ghost.setStyle({ opacity: showThisGhost ? 0.7 : 0, fillOpacity: showThisGhost ? 0.35 : 0 });
-            st.ghostLine.setStyle({ opacity: showThisGhost ? 0.55 : 0 });
-          } else {
-            const m = L.marker([v.lat, v.lon], {
-              icon: criarIcone(v),
-              zIndexOffset: v.em_alerta ? 800 : 400,
-            })
-              .bindPopup(popupHtml(v))
-              .addTo(mapa);
+              st.ghost.setLatLng([v.raw_lat, v.raw_lon]);
+              st.ghostLine.setLatLngs([[v.raw_lat, v.raw_lon], [v.lat, v.lon]]);
+              const showThisGhost = showGhost && v.avanco_m > 15;
+              st.ghost.setStyle({ opacity: showThisGhost ? 0.7 : 0, fillOpacity: showThisGhost ? 0.35 : 0 });
+              st.ghostLine.setStyle({ opacity: showThisGhost ? 0.55 : 0 });
+            } else {
+              const m = L.marker([v.lat, v.lon], {
+                icon: criarIcone(v),
+                zIndexOffset: v.em_alerta ? 800 : 400,
+              })
+                .bindPopup(popupHtml(v))
+                .addTo(mapa);
 
-            const ghost = L.circleMarker([v.raw_lat, v.raw_lon], {
-              radius: 5,
-              color: "#94a3b8",
-              fillColor: "#94a3b8",
-              fillOpacity: 0.35,
-              weight: 1,
-            }).addTo(mapa);
+              const ghost = L.circleMarker([v.raw_lat, v.raw_lon], {
+                radius: 5,
+                color: "#94a3b8",
+                fillColor: "#94a3b8",
+                fillOpacity: 0.35,
+                weight: 1,
+              }).addTo(mapa);
 
-            const ghostLine = L.polyline([[v.raw_lat, v.raw_lon], [v.lat, v.lon]], {
-              color: "#94a3b8",
-              weight: 2,
-              dashArray: "3, 5",
-              opacity: 0.55,
-            }).addTo(mapa);
+              const ghostLine = L.polyline([[v.raw_lat, v.raw_lon], [v.lat, v.lon]], {
+                color: "#94a3b8",
+                weight: 2,
+                dashArray: "3, 5",
+                opacity: 0.55,
+              }).addTo(mapa);
 
-            estadoMap.set(v.id, {
-              marker: m,
-              ghost,
-              ghostLine,
-              curLat: v.lat,
-              curLon: v.lon,
-              alvoLat: v.lat,
-              alvoLon: v.lon,
-              data: v,
-            });
+              estadoMap.set(v.id, {
+                marker: m,
+                ghost,
+                ghostLine,
+                curLat: v.lat,
+                curLon: v.lon,
+                alvoLat: v.lat,
+                alvoLon: v.lon,
+                data: v,
+              });
+            }
           }
         }
         for (const [id, st] of estadoMap.entries()) {
@@ -2771,29 +2878,55 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           }
         }
 
-        const top = d.veiculos.slice(0, 4);
         const cardsWrap = document.getElementById("radar-cards-wrap");
-        if (top.length === 0) {
-          cardsWrap.innerHTML = `<span style="color:#94a3b8;">Nenhum ônibus ativo da linha ${esc(d.config.filtro_linha)} no momento.</span>`;
-        } else {
-          cardsWrap.innerHTML = `
-            <div style="color:#94a3b8;">📍 Ônibus mais próximos de <b>${esc(d.config.home_label)}</b> (clique para focar):</div>
-            <div class="radar-cards">
-              ${top.map(v => `
-                <div class="radar-card ${v.em_alerta ? "alert" : ""}" data-vid="${esc(v.id)}">
-                  <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:2px;">
-                    <strong>🚌 ${esc(v.prefixo)} <span style="color:${v.sentido_cor}; font-size:11px;">${esc(v.sentido_curto)}</span></strong>
-                    <span style="color:${v.cor_tend}; font-weight:600; font-size:11px;">${esc(v.tendencia)}</span>
+        if (modoAtual === "SO_AVIOES") {
+          const topAir = (vd.voos || []).slice(0, 4);
+          if (topAir.length === 0) {
+            cardsWrap.innerHTML = `<span style="color:#94a3b8;">Nenhum avião detectado no céu do Rio no momento (raio de busca 180 km).</span>`;
+          } else {
+            cardsWrap.innerHTML = `
+              <div style="color:#d8b4fe;">✈️ Voos mais próximos de <b>${esc(d.config.home_label)}</b> (clique para focar):</div>
+              <div class="radar-cards">
+                ${topAir.map(f => `
+                  <div class="radar-card ${f.em_alerta ? "alert-av" : ""}" data-icao="${esc(f.icao24)}">
+                    <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:2px;">
+                      <strong>✈️ ${esc(f.callsign)} <span style="color:#d8b4fe; font-size:11px;">${esc(f.icao_type)}</span></strong>
+                      <span style="color:${esc(f.v_cor)}; font-weight:600; font-size:11px;">${esc(f.v_trend)}</span>
+                    </div>
+                    <div>Dist: <strong>${fmtDist(f.dist_m)}</strong> • Alt <strong>${f.alt_m} m</strong> <span style="color:#94a3b8; font-size:11px;">(${esc(f.rota_curta)})</span></div>
+                    <div style="color:#94a3b8; font-size:11px;">${f.vel_kmh} km/h • Olhe ${esc(f.dir_sigla)} ${f.elev_deg}° • ${esc(f.airline)}</div>
                   </div>
-                  <div>Agora: <strong>${fmtDist(v.dist_m)}</strong> <span style="color:#94a3b8; font-size:11px;">(GPS bruto: ${fmtDist(v.raw_dist_m)})</span></div>
-                  <div style="color:#94a3b8; font-size:11px;">${v.vel} km/h • GPS há ${v.idade_s}s • comp +${v.avanco_m}m</div>
-                </div>
-              `).join("")}
-            </div>
-          `;
-          cardsWrap.querySelectorAll(".radar-card").forEach(el => {
-            el.addEventListener("click", () => focarOnibus(el.dataset.vid));
-          });
+                `).join("")}
+              </div>
+            `;
+            cardsWrap.querySelectorAll(".radar-card").forEach(el => {
+              el.addEventListener("click", () => focarAviao(el.dataset.icao));
+            });
+          }
+        } else {
+          const top = d.veiculos.slice(0, 4);
+          if (top.length === 0) {
+            cardsWrap.innerHTML = `<span style="color:#94a3b8;">Nenhum ônibus ativo da linha ${esc(d.config.filtro_linha)} no momento.</span>`;
+          } else {
+            cardsWrap.innerHTML = `
+              <div style="color:#94a3b8;">📍 Ônibus mais próximos de <b>${esc(d.config.home_label)}</b> (clique para focar):</div>
+              <div class="radar-cards">
+                ${top.map(v => `
+                  <div class="radar-card ${v.em_alerta ? "alert" : ""}" data-vid="${esc(v.id)}">
+                    <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:2px;">
+                      <strong>🚌 ${esc(v.prefixo)} <span style="color:${v.sentido_cor}; font-size:11px;">${esc(v.sentido_curto)}</span></strong>
+                      <span style="color:${v.cor_tend}; font-weight:600; font-size:11px;">${esc(v.tendencia)}</span>
+                    </div>
+                    <div>Agora: <strong>${fmtDist(v.dist_m)}</strong> <span style="color:#94a3b8; font-size:11px;">(GPS bruto: ${fmtDist(v.raw_dist_m)})</span></div>
+                    <div style="color:#94a3b8; font-size:11px;">${v.vel} km/h • GPS há ${v.idade_s}s • comp +${v.avanco_m}m</div>
+                  </div>
+                `).join("")}
+              </div>
+            `;
+            cardsWrap.querySelectorAll(".radar-card").forEach(el => {
+              el.addEventListener("click", () => focarOnibus(el.dataset.vid));
+            });
+          }
         }
       } catch (err) {
         document.getElementById("dot-api").className = "dot err";
@@ -2810,14 +2943,23 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     document.getElementById("rng-comp").addEventListener("input", (e) => {
       document.getElementById("lbl-comp").textContent = `${e.target.value}%`;
     });
+    document.getElementById("btn-mode-bus").addEventListener("click", () => selecionarModo("SO_ONIBUS", true));
+    document.getElementById("btn-mode-air").addEventListener("click", () => selecionarModo("SO_AVIOES", true));
+    document.getElementById("btn-mode-mix").addEventListener("click", () => selecionarModo("MISTO", true));
+    document.getElementById("sel-modo-oled").addEventListener("change", (e) => selecionarModo(e.target.value, true));
+
     document.getElementById("rng-raio-air").addEventListener("input", (e) => {
       document.getElementById("lbl-raio-air").textContent = `${(Number(e.target.value) / 1000).toFixed(1)} km`;
+    });
+    document.getElementById("rng-alt-air").addEventListener("input", (e) => {
+      document.getElementById("lbl-alt-air").textContent = `${(Number(e.target.value) / 1000).toFixed(1)} km`;
     });
     document.getElementById("btn-save").addEventListener("click", async () => {
       await postJson("/api/config", {
         filtro_linha: document.getElementById("inp-linha").value.trim(),
         alerta_metros: Number(document.getElementById("rng-raio").value),
         alerta_aviao_m: Number(document.getElementById("rng-raio-air").value),
+        alt_max_alerta_m: Number(document.getElementById("rng-alt-air").value),
         apitar_aviao: document.getElementById("chk-apitar-air").checked,
         modo_oled: document.getElementById("sel-modo-oled").value,
         compensacao_lag: Number(document.getElementById("rng-comp").value),
@@ -2830,7 +2972,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       await postJson("/api/config", {
         home_lat: DEFAULT_HOME.lat,
         home_lon: DEFAULT_HOME.lon,
-        home_label: "Av. Dom Helder Camara - Del Castilho, RJ",
+        home_label: "Del Castilho, RJ (ponto aproximado)",
       });
       setPinUnlock(false);
       await carregarRotasEMarcos();
@@ -2844,12 +2986,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       if (cfgAtual) mapa.setView([cfgAtual.home_lat, cfgAtual.home_lon], 15, { animate: true });
     });
     document.getElementById("btn-sky").addEventListener("click", () => {
-      if (cfgAtual) mapa.setView([cfgAtual.home_lat, cfgAtual.home_lon], 12, { animate: true });
+      if (cfgAtual) {
+        mapa.fitBounds(circuloAviao.getBounds(), { padding: [30, 30], maxZoom: 12 });
+      }
     });
     document.getElementById("btn-fit-all").addEventListener("click", () => {
       const pts = [cfgAtual ? [cfgAtual.home_lat, cfgAtual.home_lon] : [DEFAULT_HOME.lat, DEFAULT_HOME.lon]];
-      for (const st of estadoMap.values()) pts.push([st.curLat, st.curLon]);
-      if (pts.length > 1) mapa.fitBounds(pts, { padding: [35, 35], maxZoom: 15 });
+      if (modoAtual !== "SO_AVIOES") {
+        for (const st of estadoMap.values()) pts.push([st.curLat, st.curLon]);
+      }
+      if (modoAtual !== "SO_ONIBUS") {
+        for (const st of planesMap.values()) pts.push([st.curLat, st.curLon]);
+      }
+      if (pts.length > 1) mapa.fitBounds(pts, { padding: [35, 35], maxZoom: modoAtual === "SO_AVIOES" ? 12 : 15 });
     });
     document.getElementById("btn-refresh").addEventListener("click", async () => {
       await postJson("/api/refresh");
@@ -2917,14 +3066,22 @@ def api_routes():
 @app.route("/api/config", methods=["POST"])
 def api_config():
     data = request.get_json(silent=True) or {}
-    cfg = engine.update_config(data)
+    if not isinstance(data, dict):
+        return jsonify({"ok": False, "erro": "payload invalido"}), 400
+    try:
+        cfg = engine.update_config(data)
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "erro": "parametro invalido"}), 400
     return jsonify({"ok": True, "config": cfg})
 
 
 @app.route("/api/test-alert", methods=["POST"])
 def api_test_alert():
     data = request.get_json(silent=True) or {}
-    secs = float(data.get("seconds", 5))
+    try:
+        secs = float(data.get("seconds", 5)) if isinstance(data, dict) else 5.0
+    except (ValueError, TypeError):
+        secs = 5.0
     engine.trigger_test_alert(secs)
     return jsonify({"ok": True})
 
@@ -2932,7 +3089,10 @@ def api_test_alert():
 @app.route("/api/test-flight", methods=["POST"])
 def api_test_flight():
     data = request.get_json(silent=True) or {}
-    secs = float(data.get("seconds", 5))
+    try:
+        secs = float(data.get("seconds", 5)) if isinstance(data, dict) else 5.0
+    except (ValueError, TypeError):
+        secs = 5.0
     engine.trigger_test_flight(secs)
     return jsonify({"ok": True})
 
